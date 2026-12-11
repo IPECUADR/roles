@@ -126,6 +126,16 @@ $rutas = [
       'hse_resultados_individuales_id' => '../db/hse_resultados_individuales_id.php',
       'competencias_resultados_individuales_id' => '../db/competencias_resultados_individuales_id.php',
 
+      /// modulo inducciones 
+
+      
+     'inducciones' => '../controller/inducciones.php',           
+     'consultar' => '../db/cg_registro_induccion.php', 
+     'inducciones_asignadas' => '../db/cg_inducciones_asignadas.php', 
+     'update_status_induccion' => '../db/up_status_induccion.php', 
+     'preguntas_induccion' => '../db/cg_preguntas_induccion.php'
+
+
 
       
   

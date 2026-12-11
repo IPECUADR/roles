@@ -1,0 +1,471 @@
+  :root {
+            --kde-black: #101820;
+            --kde-dark: #15263D;
+            --kde-primary: #17365D;
+            --kde-blue: #244B78;
+            --kde-steel: #54718F;
+            --kde-light: #F4F6F9;
+            --kde-border: #E1E6ED;
+            --kde-text: #27364B;
+            --kde-muted: #718096;
+            --kde-success: #198754;
+            --kde-warning: #B7791F;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--kde-light);
+            color: var(--kde-text);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        /* ==========================
+           NAVBAR FIJO
+        ========================== */
+
+        .navbar-kde {
+            background: var(--kde-black);
+            padding: 12px 0;
+            border-bottom: 3px solid var(--kde-primary);
+            box-shadow: 0 3px 12px rgba(0,0,0,.12);
+
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .kde-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .kde-logo {
+            width: 58px;
+            height: 53px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border-radius: 6px;
+            padding: 5px;
+            overflow: hidden;
+            flex: 0 0 auto;
+        }
+
+        .kde-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .kde-logo i {
+            font-size: 28px;
+            color: var(--kde-primary);
+        }
+
+        .kde-company {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 750;
+            letter-spacing: .7px;
+        }
+
+        .kde-subtitle {
+            color: #AEBBCC;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 3px;
+        }
+
+        .kde-user {
+            color: #E2E8F0;
+            font-size: 13px;
+        }
+
+        /* ==========================
+           ESTRUCTURA
+        ========================== */
+
+        .main-container {
+            max-width: 1180px;
+            margin: 112px auto 65px;
+            padding: 0 20px;
+        }
+
+        .card-main {
+            background: #fff;
+            border: 1px solid var(--kde-border);
+            border-radius: 10px;
+            box-shadow: 0 5px 22px rgba(16,24,32,.04);
+        }
+
+        .section-title {
+            color: var(--kde-dark);
+            font-size: 26px;
+            font-weight: 750;
+            letter-spacing: -.4px;
+        }
+
+        .section-subtitle {
+            color: var(--kde-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .eyebrow {
+            color: var(--kde-steel);
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: 1.5px;
+        }
+
+        /* ==========================
+           LOGIN
+        ========================== */
+
+        .login-wrapper {
+            max-width: 490px;
+            margin: 35px auto;
+        }
+
+        .login-card {
+            padding: 34px;
+        }
+
+        .login-logo {
+            width: 160px;
+            height: 85px;
+            object-fit: contain;
+        }
+
+        .login-label {
+            color: var(--kde-dark);
+            font-weight: 650;
+            font-size: 13px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 46px;
+            border: 1px solid #DCE2E9;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--kde-steel);
+            box-shadow: 0 0 0 3px #54718F20;
+        }
+
+        .btn-primary-kde {
+            background: var(--kde-primary);
+            color: #fff;
+            border: 1px solid var(--kde-primary);
+            border-radius: 7px;
+            padding: 11px 20px;
+            font-size: 14px;
+            font-weight: 650;
+            transition: .2s;
+        }
+
+        .btn-primary-kde:hover {
+            background: var(--kde-black);
+            border-color: var(--kde-black);
+            color: #fff;
+        }
+
+        .btn-primary-kde:disabled {
+            opacity: .65;
+        }
+
+        .btn-outline-kde {
+            border: 1px solid var(--kde-primary);
+            color: var(--kde-primary);
+            background: #fff;
+            border-radius: 7px;
+            font-weight: 600;
+        }
+
+        /* ==========================
+           TRATAMIENTO DE DATOS
+        ========================== */
+
+        .privacy-box {
+            background: #F8FAFC;
+            border: 1px solid var(--kde-border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .privacy-title {
+            color: var(--kde-primary);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .privacy-description {
+            color: #64748B;
+            font-size: 12px;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .privacy-check {
+            padding-left: 27px;
+        }
+
+        .privacy-check .form-check-input {
+            cursor: pointer;
+        }
+
+        .privacy-check .form-check-label {
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.6;
+            cursor: pointer;
+        }
+
+        .privacy-link {
+            color: var(--kde-primary);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .privacy-link:hover {
+            text-decoration: underline;
+        }
+
+        /* ==========================
+           RESUMEN
+        ========================== */
+
+        .summary-card {
+            padding: 23px 25px;
+        }
+
+        .summary-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #EDF2F7;
+            color: var(--kde-primary);
+            border-radius: 9px;
+            font-size: 20px;
+        }
+
+        .summary-value {
+            color: var(--kde-dark);
+            font-size: 27px;
+            font-weight: 750;
+        }
+
+        .progress {
+            height: 7px;
+            border-radius: 20px;
+            background: #E8EDF2;
+        }
+
+        .progress-bar {
+            background: var(--kde-primary);
+            border-radius: 20px;
+        }
+
+        .mini-label {
+            color: var(--kde-muted);
+            font-size: 11px;
+        }
+
+        /* ==========================
+           INDUCCIONES
+        ========================== */
+
+        .induction-card {
+            height: 100%;
+            background: #fff;
+            border: 1px solid var(--kde-border);
+            border-radius: 10px;
+            padding: 23px;
+            transition: .2s;
+        }
+
+        .induction-card:not(.induction-locked):hover {
+            border-color: #A8B8CA;
+            box-shadow: 0 8px 25px #15263D0C;
+            transform: translateY(-2px);
+        }
+
+        .induction-number {
+            width: 43px;
+            height: 43px;
+            background: #EAF0F6;
+            color: var(--kde-primary);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 750;
+            font-size: 16px;
+        }
+
+        .induction-locked {
+            background: #F8F9FB;
+            opacity: .72;
+        }
+
+        .induction-title {
+            color: var(--kde-dark);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .induction-description {
+            min-height: 42px;
+            color: var(--kde-muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .status-badge {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .25px;
+            padding: 6px 9px;
+        }
+
+        /* ==========================
+           PRESENTACIÓN
+        ========================== */
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .presentation-frame {
+            display: block;
+            width: 100%;
+            height: min(68vh, 700px);
+            min-height: 390px;
+            border: 1px solid var(--kde-border);
+            border-radius: 8px;
+            background: #F1F3F5;
+        }
+
+        .presentation-note {
+            padding: 13px 15px;
+            border-radius: 8px;
+            background: #F3F6FA;
+            color: #53657A;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* ==========================
+           EVALUACIÓN
+        ========================== */
+
+        .question-card {
+            background: #fff;
+            border: 1px solid var(--kde-border);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 16px;
+        }
+
+        .question-title {
+            color: var(--kde-dark);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .form-check {
+            padding: 9px 10px 9px 32px;
+            border-radius: 7px;
+        }
+
+        .form-check:hover {
+            background: #F6F8FA;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--kde-primary);
+            border-color: var(--kde-primary);
+        }
+
+        .form-check-label {
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* ==========================
+           FOOTER
+        ========================== */
+
+        .footer-note {
+            color: #8994A3;
+            font-size: 11px;
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        /* ==========================
+           RESPONSIVE
+        ========================== */
+
+        @media (max-width: 768px) {
+
+            .main-container {
+                margin: 95px auto 45px;
+                padding: 0 14px;
+            }
+
+            .login-card {
+                padding: 25px 19px;
+            }
+
+            .kde-company {
+                font-size: 12px;
+            }
+
+            .kde-subtitle {
+                font-size: 8px;
+                letter-spacing: 1px;
+            }
+
+            .kde-logo {
+                width: 47px;
+                height: 45px;
+            }
+
+            .kde-user {
+                display: none;
+            }
+
+            .presentation-frame {
+                height: 55vh;
+                min-height: 320px;
+            }
+
+            .section-title {
+                font-size: 23px;
+            }
+        }
