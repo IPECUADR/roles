@@ -1,70 +1,62 @@
 <?php
-session_start();
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
-// Bloquear acceso directo
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['err' => true, 'msg' => 'Método no permitido']);
+    echo json_encode([
+        'err' => true,
+        'msg' => 'Método no permitido'
+    ]);
     exit;
 }
 
-// Conexión
 require_once '../sys/sys.conf.php';
 
-
 $ci = $_POST['ci'] ?? null;
+
+if (!$ci) {
+    echo json_encode([
+        'err' => true,
+        'msg' => 'Ingrese el número de cédula'
+    ]);
+    exit;
+}
 
 try {
 
     $stmt = $pdo->prepare("
-
-SELECT 
-          
-         
-          CONCAT(persona.nom_p, ' ', persona.ap_p) AS nm, 
-        
-          ci_p
-
-         
-          
-          
-        
-        FROM 
-        
-            persona
-
-        where
-          
-          persona.PK_persona = :ci
-            
+        SELECT
+            CONCAT(persona.nom_p, ' ', persona.ap_p) AS nm,
+            persona.ci_p
+        FROM persona
+        WHERE persona.ci_p = :ci
+        LIMIT 1
     ");
 
     $stmt->execute(['ci' => $ci]);
 
-  
-    $data = $stmt->fetchAll();
+    $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (empty($data)) {
-            echo json_encode([
-                'error' => true,
-                'message' => 'No hay datos'
-            ]);
-            exit;
-        }
+    if (!$data) {
+        echo json_encode([
+            'err' => true,
+            'msg' => 'No se encontró ningún colaborador'
+        ]);
+        exit;
+    }
 
-echo json_encode($data);
+    echo json_encode([
+        'err' => false,
+        'msg' => 'Colaborador encontrado',
+        'data' => $data
+    ]);
 
-
-  
-
-      
 } catch (Exception $e) {
 
     error_log($e->getMessage());
 
     echo json_encode([
         'err' => true,
-        'msg' => 'Error al obtener el total'
+        'msg' => 'Error al consultar el colaborador'
     ]);
 }
