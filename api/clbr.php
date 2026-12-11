@@ -24,8 +24,9 @@ SELECT
          
           CONCAT(persona.nom_p, ' ', persona.ap_p) AS nm, 
         
-          ci_p, 
-          email
+          ci_p
+
+         
           
           
         
