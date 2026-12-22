@@ -1015,15 +1015,28 @@
     <!-- RESULTADOS DE EVALUACIÓN -->
     <div class="mb-4">
 
-        <h5 class="titulo-seccion mb-1">
-            <i class="bi bi-ui-checks-grid me-2"></i>
-            Resultados de evaluación
-        </h5>
+        <div class="card border-0 shadow-sm rounded-3 p-4 mb-3">
+                    <div class="card-body p-0">
 
-        <p class="text-muted small mb-3">
-            Consulta los resultados del proceso de evaluación del desempeño,
-            incluyendo indicadores clave y métricas de valoración.
-        </p>
+                        <h5 class="titulo-seccion mb-2">
+                            <i class="bi bi-ui-checks-grid me-2"></i>
+                            Resultados de evaluación
+                        </h5>
+
+                        <p class="text-muted small mb-3">
+                            Consulta los resultados del proceso de evaluación del desempeño,
+                            incluyendo indicadores clave y métricas de valoración.
+                        </p>
+
+                            <button type="button"
+                                    id="btn_reporte_desempeno"
+                                    class="btn btn-success">
+                                <i class="fas fa-file-excel me-2"></i>
+                                Generar reporte 2026
+                            </button>
+
+                    </div>
+                </div>
 
         <div class="row g-3">
 

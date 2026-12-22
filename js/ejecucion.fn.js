@@ -1753,3 +1753,88 @@ function generar_informe_desempeno_individual() {
         }
     });
 }
+
+
+$(document).on('click', '#btn_reporte_desempeno', function () {
+
+    let btn = $(this);
+
+    btn.prop('disabled', true);
+
+    btn.html(`
+        <i class="fas fa-spinner fa-spin me-2"></i>
+        Generando reporte...
+    `);
+
+    $.ajax({
+
+        url: '../db/2026_rp_valoracion.php',
+        type: 'POST',
+        dataType: 'json',
+
+        success: function (r) {
+
+            if (r.err) {
+                mensaje('error', r.msg);
+                return;
+            }
+
+            if (!r.data || r.data.length === 0) {
+                mensaje('warning', 'No existen resultados para generar el reporte');
+                return;
+            }
+
+            let form = $('<form>', {
+                method: 'POST',
+                action: '../excel/rp_2026_macro.php'
+            });
+
+            form.append(
+                $('<input>', {
+                    type: 'hidden',
+                    name: 'respuesta',
+                    value: JSON.stringify(r.data)
+                })
+            );
+
+            form.append(
+                $('<input>', {
+                    type: 'hidden',
+                    name: 'resumen',
+                    value: JSON.stringify(r.resumen)
+                })
+            );
+
+            $('body').append(form);
+
+            form[0].submit();
+
+            form.remove();
+
+        },
+
+        error: function (xhr) {
+
+            console.error(xhr.responseText);
+
+            mensaje(
+                'error',
+                'Error al generar el reporte institucional'
+            );
+
+        },
+
+        complete: function () {
+
+            btn.prop('disabled', false);
+
+            btn.html(`
+                <i class="fas fa-file-excel me-2"></i>
+                Generar reporte 2026
+            `);
+
+        }
+
+    });
+
+});
