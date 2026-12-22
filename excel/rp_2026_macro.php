@@ -127,6 +127,37 @@ $tipos = [
 ];
 
 /* =========================
+   RESULTADO GLOBAL COMPAÑÍA
+   CONSOLIDADO DE AMBAS MODALIDADES
+========================= */
+
+$promedios = [
+    'kpi' => 0,
+    'hse' => 0,
+    'competencias' => 0,
+    'final' => 0
+];
+
+if ($total > 0) {
+
+    foreach ($respuesta as $item) {
+
+        $promedios['kpi'] += (float) ($item['TOTAL_KPI'] ?? 0);
+
+        $promedios['hse'] += (float) ($item['TOTAL_HSE'] ?? 0);
+
+        $promedios['competencias'] += (float) ($item['TOTAL_COMPETENCIAS'] ?? 0);
+
+        $promedios['final'] += (float) ($item['TOTAL_EVALUACION'] ?? 0);
+    }
+
+    foreach ($promedios as $campo => $valor) {
+
+        $promedios[$campo] = round($valor / $total, 2);
+    }
+}
+
+/* =========================
    FUNCIONES PARA GRÁFICOS
 ========================= */
 
@@ -419,6 +450,97 @@ echo "\xEF\xBB\xBF";
 
         <td colspan="2" class="resumen-valor">
             <?= (int) ($resumen['solo_jefe'] ?? 0) ?>
+        </td>
+    </tr>
+
+    <tr>
+        <td colspan="9" class="espacio">&nbsp;</td>
+    </tr>
+
+    <!-- RESULTADO GLOBAL COMPAÑÍA -->
+
+    <tr>
+        <td colspan="9" class="seccion">
+            RESULTADO GLOBAL DE COMPAÑÍA | CONSOLIDADO DE AMBAS EVALUACIONES
+        </td>
+    </tr>
+
+    <tr class="tabla-encabezado">
+        <td colspan="2">INDICADOR</td>
+        <td colspan="2">RESULTADO PROMEDIO</td>
+        <td colspan="5">DESCRIPCIÓN</td>
+    </tr>
+
+    <tr>
+        <td colspan="2" class="grafico-dato">
+            KPI
+        </td>
+
+        <td colspan="2" class="resumen-valor">
+            <?= numeroExcel($promedios['kpi']) ?>%
+        </td>
+
+        <td colspan="5" class="grafico-dato">
+            Promedio institucional de cumplimiento de indicadores KPI.
+        </td>
+    </tr>
+
+    <tr>
+        <td colspan="2" class="grafico-dato">
+            HSE
+        </td>
+
+        <td colspan="2" class="resumen-valor">
+            <?= numeroExcel($promedios['hse']) ?>%
+        </td>
+
+        <td colspan="5" class="grafico-dato">
+            Promedio institucional de gestión HSE.
+        </td>
+    </tr>
+
+    <tr>
+        <td colspan="2" class="grafico-dato">
+            COMPETENCIAS
+        </td>
+
+        <td colspan="2" class="resumen-valor">
+            <?= numeroExcel($promedios['competencias']) ?>%
+        </td>
+
+        <td colspan="5" class="grafico-dato">
+            Promedio institucional de evaluación de competencias.
+        </td>
+    </tr>
+
+    <?php
+
+        $clasificacionGlobal = clasificarResultado($promedios['final']);
+
+    ?>
+
+    <tr>
+        <td colspan="2" class="tabla-encabezado">
+            RESULTADO GLOBAL
+        </td>
+
+        <td colspan="2" class="resumen-valor"
+            style="background-color:<?= $clasificacionGlobal['fondo'] ?>;
+                   color:<?= $clasificacionGlobal['color'] ?>;">
+            <?= numeroExcel($promedios['final']) ?>%
+        </td>
+
+        <td colspan="5" class="resultado"
+            style="background-color:<?= $clasificacionGlobal['fondo'] ?>;
+                   color:<?= $clasificacionGlobal['color'] ?>;">
+            <?= $clasificacionGlobal['nombre'] ?>
+        </td>
+    </tr>
+
+    <tr>
+        <td colspan="9" class="resumen-detalle">
+            Promedio general de los resultados individuales de todos los colaboradores,
+            incluyendo evaluación integral y evaluación únicamente de jefe.
         </td>
     </tr>
 
@@ -743,6 +865,8 @@ echo "\xEF\xBB\xBF";
             con evaluación únicamente de jefe se utiliza el resultado
             del jefe al 100% en cada componente. La clasificación se
             determina automáticamente según la escala institucional 2026.
+            El resultado global de compañía corresponde al promedio de
+            las valoraciones individuales de ambas modalidades.
         </td>
     </tr>
 
