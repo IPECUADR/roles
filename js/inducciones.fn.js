@@ -31,7 +31,7 @@ function escapeHtml(valor) {
         }[caracter];
     });
 }
-
+ // comentario 
 function mostrarPantalla(id) {
     $('main section').addClass('hidden');
     $('#' + id).removeClass('hidden');
