@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once '../sys/sys.induc.php';
 
-$id = $_SESSION['id'] ?? null;
+$id =    $_SESSION['ci']   ?? null;
 
 $estado    = $_POST['estado'] ?? null;
 $avance    = $_POST['avance'] ?? null;

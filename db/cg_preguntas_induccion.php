@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once '../sys/sys.induc.php';
 
-$ci = $_SESSION['id'] ?? null;
+$ci =    $_SESSION['ci']   ?? null;
 
 $id_induccion = (int) ($_POST['id_induccion'] ?? 0);
 $item_induc = (int) ($_POST['item_induc'] ?? 0);
@@ -33,31 +33,29 @@ try {
 
     // Validar que la asignación pertenezca al colaborador
     // y corresponda a la inducción solicitada.
-    $validar = $pdo->prepare("
-        SELECT ip.PK_in_per
-        FROM induccion_persona ip
-        INNER JOIN persona p
-            ON p.PK_persona = ip.FK_persona
-        WHERE
-            ip.PK_in_per = :asignacion
-            AND ip.FK_induccion = :induccion
-            AND p.ci_p = :ci
-        LIMIT 1
-    ");
+    
+            $validar = $pdo->prepare("
+                SELECT PK_in_per
+                FROM induccion_persona
+                WHERE PK_in_per = :asignacion
+                AND FK_induccion = :induccion
+                AND FK_persona = :persona
+                LIMIT 1
+            ");
 
-    $validar->execute([
-        ':asignacion' => $item_induc,
-        ':induccion' => $id_induccion,
-        ':ci' => $ci
-    ]);
+            $validar->execute([
+                ':asignacion' => $item_induc,
+                ':induccion' => $id_induccion,
+                ':persona' => $ci
+            ]);
 
-    if (!$validar->fetchColumn()) {
-        echo json_encode([
-            'err' => true,
-            'msg' => 'La inducción no pertenece al colaborador.'
-        ]);
-        exit;
-    }
+            if (!$validar->fetchColumn()) {
+                echo json_encode([
+                    'err' => true,
+                    'msg' => 'La inducción no pertenece al colaborador.'
+                ]);
+                exit;
+            }
 
     $stmt = $pdo->prepare("
         SELECT

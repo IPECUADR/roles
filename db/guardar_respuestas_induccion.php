@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -18,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once '../sys/sys.induc.php';
 
-$ci = $_SESSION['id'] ?? null;
+$ci = $_SESSION['ci'] ?? null;
 
 // PK_in_per
 $item_induc = (int) ($_POST['item_induc'] ?? 0);
@@ -39,6 +38,7 @@ if (
         'err' => true,
         'msg' => 'Datos incompletos o inválidos.'
     ]);
+
     exit;
 }
 
@@ -53,30 +53,9 @@ try {
 
     $pdo->beginTransaction();
 
-    /* =====================================================
-       1. IDENTIFICAR AL COLABORADOR
-    ===================================================== */
-
-    $stmtPersona = $pdo->prepare("
-        SELECT PK_persona
-        FROM persona
-        WHERE ci_p = :ci
-        LIMIT 1
-    ");
-
-    $stmtPersona->execute([
-        ':ci' => $ci
-    ]);
-
-    $idPersona = (int) $stmtPersona->fetchColumn();
-
-    if (!$idPersona) {
-        throw new Exception('No se encontró al colaborador.');
-    }
-
 
     /* =====================================================
-       2. VALIDAR REGISTRO DE ASIGNACIÓN
+       1. VALIDAR REGISTRO DE ASIGNACIÓN
     ===================================================== */
 
     $stmtAsignacion = $pdo->prepare("
@@ -95,19 +74,21 @@ try {
 
     $stmtAsignacion->execute([
         ':asignacion' => $item_induc,
-        ':persona' => $idPersona,
+        ':persona' => $ci,
         ':induccion' => $id_induccion
     ]);
 
     $asignacion = $stmtAsignacion->fetch(PDO::FETCH_ASSOC);
 
     if (!$asignacion) {
-        throw new Exception('La asignación no corresponde a esta inducción.');
+        throw new Exception(
+            'La asignación no corresponde a esta inducción.'
+        );
     }
 
 
     /* =====================================================
-       3. CONSULTAR OPCIONES DE LA EVALUACIÓN
+       2. CONSULTAR OPCIONES DE LA EVALUACIÓN
     ===================================================== */
 
     $stmtPreguntas = $pdo->prepare("
@@ -116,13 +97,10 @@ try {
             q.FK_pregunta,
             q.FK_v_vr,
             q.peso_quest
-
         FROM questionario q
-
         WHERE
             q.FK_induccion = :induccion
             AND q.status_quest = 1
-
         ORDER BY
             q.FK_pregunta,
             q.PK_quest
@@ -157,9 +135,7 @@ try {
 
             $preguntasBD[$idPregunta]['peso'] +=
                 (float) $opcion['peso_quest'];
-
         }
-
     }
 
     // Eliminar preguntas que no tengan respuestas correctas
@@ -172,16 +148,17 @@ try {
         ) {
             unset($preguntasBD[$idPregunta]);
         }
-
     }
 
     if (empty($preguntasBD)) {
-        throw new Exception('Esta inducción no tiene preguntas correctamente configuradas.');
+        throw new Exception(
+            'Esta inducción no tiene preguntas correctamente configuradas.'
+        );
     }
 
 
     /* =====================================================
-       4. VALIDAR RESPUESTAS RECIBIDAS
+       3. VALIDAR RESPUESTAS RECIBIDAS
     ===================================================== */
 
     $respuestasProcesadas = [];
@@ -198,12 +175,15 @@ try {
 
         if (!$idPregunta || !isset($preguntasBD[$idPregunta])) {
             throw new Exception(
-                'La pregunta ' . $idPregunta . ' no pertenece a esta evaluación.'
+                'La pregunta ' . $idPregunta .
+                ' no pertenece a esta evaluación.'
             );
         }
 
         if (isset($respuestasProcesadas[$idPregunta])) {
-            throw new Exception('Se recibió una pregunta duplicada.');
+            throw new Exception(
+                'Se recibió una pregunta duplicada.'
+            );
         }
 
         $datosPregunta = $preguntasBD[$idPregunta];
@@ -212,7 +192,9 @@ try {
         if (isset($respuesta['id_opciones'])) {
 
             if (!is_array($respuesta['id_opciones'])) {
-                throw new Exception('Formato de respuesta múltiple inválido.');
+                throw new Exception(
+                    'Formato de respuesta múltiple inválido.'
+                );
             }
 
             $seleccionadas = array_map(
@@ -225,7 +207,6 @@ try {
             $seleccionadas = [
                 (int) ($respuesta['id_opcion'] ?? 0)
             ];
-
         }
 
         $seleccionadas = array_values(
@@ -237,18 +218,23 @@ try {
         );
 
         if (empty($seleccionadas)) {
-            throw new Exception('Debes responder todas las preguntas.');
+            throw new Exception(
+                'Debes responder todas las preguntas.'
+            );
         }
 
         // Comprobar que cada opción pertenezca a la pregunta.
         foreach ($seleccionadas as $idOpcion) {
 
-            if (!in_array($idOpcion, $datosPregunta['opciones'], true)) {
+            if (!in_array(
+                $idOpcion,
+                $datosPregunta['opciones'],
+                true
+            )) {
                 throw new Exception(
                     'Una opción seleccionada no pertenece a la pregunta.'
                 );
             }
-
         }
 
         $correctas = $datosPregunta['correctas'];
@@ -265,17 +251,18 @@ try {
         }
 
         $respuestasProcesadas[$idPregunta] = $seleccionadas;
-
     }
 
     // Verificar que se hayan contestado todas las preguntas.
     if (count($respuestasProcesadas) !== count($preguntasBD)) {
-        throw new Exception('Debes responder todas las preguntas de la evaluación.');
+        throw new Exception(
+            'Debes responder todas las preguntas de la evaluación.'
+        );
     }
 
 
     /* =====================================================
-       5. CALCULAR NOTA SOBRE 10
+       4. CALCULAR NOTA SOBRE 10
     ===================================================== */
 
     $calificacion = 0;
@@ -290,29 +277,27 @@ try {
 
 
     /* =====================================================
-       6. LIMPIAR RESPUESTAS ANTERIORES
+       5. LIMPIAR RESPUESTAS ANTERIORES
     ===================================================== */
 
     $stmtEliminar = $pdo->prepare("
         DELETE pr
         FROM persona_respuesta pr
-
         INNER JOIN questionario q
             ON q.PK_quest = pr.FK_quest
-
         WHERE
             pr.FK_persona = :persona
             AND q.FK_induccion = :induccion
     ");
 
     $stmtEliminar->execute([
-        ':persona' => $idPersona,
+        ':persona' => $ci,
         ':induccion' => $id_induccion
     ]);
 
 
     /* =====================================================
-       7. GUARDAR RESPUESTAS DEL INTENTO
+       6. GUARDAR RESPUESTAS DEL INTENTO
     ===================================================== */
 
     $stmtInsertar = $pdo->prepare("
@@ -339,17 +324,15 @@ try {
 
             $stmtInsertar->execute([
                 ':quest' => $idOpcion,
-                ':persona' => $idPersona,
+                ':persona' => $ci,
                 ':usuario' => $ci
             ]);
-
         }
-
     }
 
 
     /* =====================================================
-       8. ACTUALIZAR ESTADO DE LA INDUCCIÓN
+       7. ACTUALIZAR ESTADO DE LA INDUCCIÓN
     ===================================================== */
 
     if ($aprobada) {
@@ -366,7 +349,6 @@ try {
                 calificacion_induccion = :calificacion,
                 aut_us_up_in_pe = :usuario,
                 fc_us_aut_up_in_pe = NOW()
-
             WHERE
                 PK_in_per = :asignacion
                 AND FK_persona = :persona
@@ -378,7 +360,7 @@ try {
             ':calificacion' => $calificacion,
             ':usuario' => $ci,
             ':asignacion' => $item_induc,
-            ':persona' => $idPersona,
+            ':persona' => $ci,
             ':induccion' => $id_induccion
         ]);
 
@@ -396,7 +378,6 @@ try {
                 calificacion_induccion = :calificacion,
                 aut_us_up_in_pe = :usuario,
                 fc_us_aut_up_in_pe = NOW()
-
             WHERE
                 PK_in_per = :asignacion
                 AND FK_persona = :persona
@@ -407,21 +388,20 @@ try {
             ':calificacion' => $calificacion,
             ':usuario' => $ci,
             ':asignacion' => $item_induc,
-            ':persona' => $idPersona,
+            ':persona' => $ci,
             ':induccion' => $id_induccion
         ]);
 
         // No conservar respuestas de un intento reprobado.
         $stmtEliminar->execute([
-            ':persona' => $idPersona,
+            ':persona' => $ci,
             ':induccion' => $id_induccion
         ]);
-
     }
 
 
     /* =====================================================
-       9. CONFIRMAR TRANSACCIÓN
+       8. CONFIRMAR TRANSACCIÓN
     ===================================================== */
 
     $pdo->commit();
@@ -443,7 +423,9 @@ try {
         $pdo->rollBack();
     }
 
-    error_log('Guardar evaluación inducción: ' . $e->getMessage());
+    error_log(
+        'Guardar evaluación inducción: ' . $e->getMessage()
+    );
 
     http_response_code(400);
 
@@ -451,5 +433,4 @@ try {
         'err' => true,
         'msg' => $e->getMessage()
     ], JSON_UNESCAPED_UNICODE);
-
 }

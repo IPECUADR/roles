@@ -2,7 +2,7 @@
    CONFIGURACIÓN
 ========================================================= */
 const API = {
-    consultar: '../web/rutas.php?ruta=consultar',
+    consultar: '../api/clbr.php',
     inducciones: '../web/rutas.php?ruta=inducciones_asignadas',
     progreso: '../web/rutas.php?ruta=guardar_progreso_induccion',
     preguntas: '../web/rutas.php?ruta=cargar_preguntas_induccion',
@@ -112,6 +112,8 @@ $('#formCI').on('submit', function (e) {
 
     }).done(function (r) {
 
+        console.log('Colaborador:', r);
+
         if (!r || r.err) {
             mostrarMensaje(
                 '#mensajeLogin',
@@ -120,17 +122,17 @@ $('#formCI').on('submit', function (e) {
             );
             return;
         }
-
-        colaborador = r.colaborador || {
+        colaborador = r.data || {
             ci: ci,
-            nombre: r.nm || 'Colaborador'
+            nombre: 'Colaborador'
         };
 
         colaborador.ci = ci;
+        colaborador.nombre = colaborador.nm || 'Colaborador';
 
-        $('#navNombre').text(r.nm || colaborador.nombre || 'Colaborador');
+        $('#navNombre').text(colaborador.nombre);
         $('#userNavbar').removeClass('hidden');
-        $('#nombreColaborador').text(r.nm || colaborador.nombre || 'Colaborador');
+        $('#nombreColaborador').text(colaborador.nombre);
 
         buscar_inducciones_ss();
 
